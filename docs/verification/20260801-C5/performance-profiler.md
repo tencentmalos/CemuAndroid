@@ -138,7 +138,7 @@ No active macOS or Android CMake cache contains `dependencies/vcpkg` or
 
 ## Live Android Tracy capture
 
-Device `01108YHE01017563` (`AYANEO Pocket DS`) received the RelWithDebInfo APK by
+Device `<serial>` (`AYANEO Pocket DS`) received the RelWithDebInfo APK by
 an in-place `adb install -r`; application data was preserved. The APK used for
 the live Tracy capture had SHA-256:
 
@@ -237,7 +237,7 @@ a053bb06c2c9f80a130b3ce1a4f69e57968ad69311fef516a77a621464e5fec1
 
 The final incremental package run was successful in 29s (41 actionable tasks:
 8 executed, 33 up-to-date). It was installed with `adb install -r` on device
-`01108YHE01017563`; application
+`<serial>`; application
 data was preserved. The overlay settings file was copied to an explicit backup,
 the summary was temporarily enabled, and `open_last_game` plus a 3-pulse warmup
 completed with `title_running=true`. The screenshot

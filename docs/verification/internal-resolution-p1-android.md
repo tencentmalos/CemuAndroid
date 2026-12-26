@@ -79,7 +79,7 @@ SHA-256 2061ddb930aa7108a39de2d245080de3cb78719115c5e00e851eab16c5740b8b
 
 ## BotW 1x gameplay
 
-设备：AYANEO Pocket DS，serial `01108YHE01017563`。执行：
+设备：AYANEO Pocket DS，serial `<serial>`。执行：
 
 ```text
 open_last_game

@@ -69,12 +69,12 @@ BotW 启用了 Latte context shadow。初版诊断刻意把 Guest shadow 与 Hos
 完成 `warmup_a 10 15000 5000 250 60000`、截图确认 gameplay 后，执行：
 
 ```sh
-adb -s 9c2841a4 shell dumpsys activity service \
+adb -s <serial> shell dumpsys activity service \
   info.cemu.cemu/.utils.DebugDumpService command_translation_status reset
 
 # 保持同一静止 gameplay 30 秒
 
-adb -s 9c2841a4 shell dumpsys activity service \
+adb -s <serial> shell dumpsys activity service \
   info.cemu.cemu/.utils.DebugDumpService command_translation_status
 ```
 

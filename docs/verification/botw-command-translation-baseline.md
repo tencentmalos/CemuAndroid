@@ -28,7 +28,7 @@
 | 分支 | `feature/malos/basic_version` |
 | APK | Gradle `relWithDebInfo` / Native `RelWithDebInfo` / debuggable |
 | 包名 | `info.cemu.cemu` |
-| 设备 | Tracy 报告 `Pico B3110`，serial `PB3210PGL6170004G`，8 核 ARM64 |
+| 设备 | Tracy 报告 `Pico B3110`，serial `<serial>`，8 核 ARM64 |
 | 游戏 | BotW Wii U JP v208 / DLC v80 |
 | Renderer | Vulkan |
 | warmup | `warmup_a 10 15000 5000 250 60000` |

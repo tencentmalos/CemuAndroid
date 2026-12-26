@@ -131,7 +131,7 @@ APK: src/android/app/build/outputs/apk/relWithDebInfo/app-relWithDebInfo.apk
 SHA-256: 8d36775b162f5d2ee2cc089145cb7a9ba2de5e5ee4c1ca686adc8e3524487c75
 ```
 
-设备：AYANEO Pocket DS，serial `01108YHE01017563`。
+设备：AYANEO Pocket DS，serial `<serial>`。
 
 ### warmup 与画面确认
 

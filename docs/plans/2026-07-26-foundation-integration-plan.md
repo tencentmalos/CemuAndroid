@@ -25,7 +25,7 @@
 - foundation 作为私有子模块加入 `dependencies/foundation`，钉在 `b01f41c`（`git@github.com:tencentmalos/foundation.git`）。
 - `CemuAndroid` 链接 `spatial::foundation_debugbus` + `spatial::foundation_debugbus_dumpsys`。
 - `NativeDebugDump.cpp` 注册 `status/pause/resume/screenshot`，JNI 桥 + Kotlin `DebugDumpService`。
-- 真机验证（设备 `PB3210PGL6170004G`，debug 包）：`assembleDebug` 通过，dumpsys 可达 native registry。
+- 真机验证（设备 `<serial>`，debug 包）：`assembleDebug` 通过，dumpsys 可达 native registry。
 
 ### 未完成
 

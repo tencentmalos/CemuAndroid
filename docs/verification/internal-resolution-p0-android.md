@@ -25,7 +25,7 @@ P0 的结果只是为 P1 policy 提供事实基础。`configured_factor=1`、`ac
 | 代码基点 | `ab6e8f2b` 加当前未提交 P0 改动 |
 | APK | `relWithDebInfo` |
 | Native build type | `RelWithDebInfo` |
-| 设备 | AYANEO Pocket DS，序列号 `01108YHE01017563` |
+| 设备 | AYANEO Pocket DS，序列号 `<serial>` |
 | CPU | ARM64，8 cores |
 | Renderer | Vulkan |
 | 游戏 | The Legend of Zelda: Breath of the Wild，v208 / DLC v80 |
@@ -70,9 +70,9 @@ DebugBus 请求先在 `s_mutex` 下复制 surface、edge、counter 和 present s
 执行顺序：
 
 ```sh
-adb -s 01108YHE01017563 shell dumpsys activity service \
+adb -s <serial> shell dumpsys activity service \
   info.cemu.cemu/.utils.DebugDumpService open_last_game
-adb -s 01108YHE01017563 shell dumpsys activity service \
+adb -s <serial> shell dumpsys activity service \
   info.cemu.cemu/.utils.DebugDumpService warmup_a
 ```
 
@@ -97,7 +97,7 @@ BotW v208、Vulkan、`Internal Native (1x)`、`Source 1280x720 -> 1280x720` 和
 
 ```sh
 skills/cemu-android-performance/scripts/verify_surface_scale_p0.sh \
-  01108YHE01017563
+  <serial>
 ```
 
 聚合结果：
@@ -168,7 +168,7 @@ gameplay 并完成同一 warmup 后执行：
 ```sh
 REQUIRE_GRAPHIC_PACK=1 \
   skills/cemu-android-performance/scripts/verify_surface_scale_p0.sh \
-  01108YHE01017563
+  <serial>
 ```
 
 结果：

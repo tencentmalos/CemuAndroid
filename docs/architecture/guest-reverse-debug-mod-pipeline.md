@@ -540,26 +540,26 @@ adb install -r app/build/outputs/apk/relWithDebInfo/app-relWithDebInfo.apk
 固件提供经验证的 ADB root 通道 `xsu`。它不是 Magisk。每次先复核设备与权限：
 
 ```sh
-adb -s 01108YHE01017563 get-state
-adb -s 01108YHE01017563 shell xsu id
+adb -s <serial> get-state
+adb -s <serial> shell xsu id
 ```
 
 预期是 `uid=0(root)` 和 `context=u:r:xsud:s0`。先把已经审计的两个文件推到精确临时目录，
 再停应用并由 `xsu` 复制；不要把网络下载内容直接管道到 root shell：
 
 ```sh
-adb -s 01108YHE01017563 push rules.txt \
+adb -s <serial> push rules.txt \
   /data/local/tmp/cemu_botw_profiler_probe/rules.txt
-adb -s 01108YHE01017563 push patch_guest_profiler.asm \
+adb -s <serial> push patch_guest_profiler.asm \
   /data/local/tmp/cemu_botw_profiler_probe/patch_guest_profiler.asm
 
-adb -s 01108YHE01017563 shell am force-stop info.cemu.cemu
-adb -s 01108YHE01017563 shell xsu mkdir -p \
+adb -s <serial> shell am force-stop info.cemu.cemu
+adb -s <serial> shell xsu mkdir -p \
   /sdcard/Android/data/info.cemu.cemu/files/graphicPacks/customGraphicPacks/BotW_v208_Guest_Profiler
-adb -s 01108YHE01017563 shell xsu cp \
+adb -s <serial> shell xsu cp \
   /data/local/tmp/cemu_botw_profiler_probe/rules.txt \
   /sdcard/Android/data/info.cemu.cemu/files/graphicPacks/customGraphicPacks/BotW_v208_Guest_Profiler/rules.txt
-adb -s 01108YHE01017563 shell xsu cp \
+adb -s <serial> shell xsu cp \
   /data/local/tmp/cemu_botw_profiler_probe/patch_guest_profiler.asm \
   /sdcard/Android/data/info.cemu.cemu/files/graphicPacks/customGraphicPacks/BotW_v208_Guest_Profiler/patch_guest_profiler.asm
 ```

@@ -74,7 +74,7 @@ internal-resolution P0 的真实 GPU 资源证据，不能把它写成“已经�
 | --- | --- |
 | 分支 | `feature/malos/basic_version` |
 | APK | `relWithDebInfo` / Native `RelWithDebInfo` / debuggable |
-| 设备 | AYANEO Pocket DS，`01108YHE01017563` |
+| 设备 | AYANEO Pocket DS，`<serial>` |
 | 游戏 | BotW Wii U JP v208 / DLC v80 |
 | 场景 | 初始神庙内、Link 可操作的 gameplay |
 | Renderer | Vulkan |

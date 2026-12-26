@@ -8,7 +8,7 @@ Android APK 使用 Native `RelWithDebInfo` 且保持 `android:debuggable=true`�
 
 ## 配置与保护
 
-- 设备：`01108YHE01017563` / AYANEO Pocket DS。
+- 设备：`<serial>` / AYANEO Pocket DS。
 - 用户原始配置备份：
   `_out/internal-resolution/p3/config-backup/settings.xml.before-p3`。
 - 原始配置 SHA-256：

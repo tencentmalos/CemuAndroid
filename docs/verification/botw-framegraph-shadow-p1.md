@@ -49,14 +49,14 @@ flowchart TB
 覆盖安装 APK 后，在打开标题前启用 shadow，再执行已有的无 UI warmup：
 
 ```sh
-adb -s 9c2841a4 install -r \
+adb -s <serial> install -r \
   src/android/app/build/outputs/apk/relWithDebInfo/app-relWithDebInfo.apk
 
-adb -s 9c2841a4 shell dumpsys activity service \
+adb -s <serial> shell dumpsys activity service \
   info.cemu.cemu/.utils.DebugDumpService framegraph_shadow_status on
-adb -s 9c2841a4 shell dumpsys activity service \
+adb -s <serial> shell dumpsys activity service \
   info.cemu.cemu/.utils.DebugDumpService open_last_game
-adb -s 9c2841a4 shell dumpsys activity service \
+adb -s <serial> shell dumpsys activity service \
   info.cemu.cemu/.utils.DebugDumpService warmup_a \
   10 15000 5000 250 20000
 ```
@@ -65,7 +65,7 @@ adb -s 9c2841a4 shell dumpsys activity service \
 `vpad_a_reads=64`，且 `title_running=true`。采样结束后必须关闭 observer：
 
 ```sh
-adb -s 9c2841a4 shell dumpsys activity service \
+adb -s <serial> shell dumpsys activity service \
   info.cemu.cemu/.utils.DebugDumpService framegraph_shadow_status off
 ```
 

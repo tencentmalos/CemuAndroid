@@ -22,7 +22,7 @@ hash map。该结果证明 Host 工作量削减成立，但 descriptor stage 仅
 | --- | --- |
 | 分支 | `feature/malos/pm4_optimize` |
 | 基线 | `feature/malos/basic_version` / `26b614d8` |
-| 设备 | AYN Thor，serial `9c2841a4`，8 核，Adreno/Vulkan |
+| 设备 | AYN Thor，serial `<serial>`，8 核，Adreno/Vulkan |
 | APK | Gradle `relWithDebInfo`，`android:debuggable` |
 | 游戏 | BotW JP v208，神庙内可操作 gameplay |
 | 分辨率 | Guest source `1280x720`，output `1920x1080`，render/texture scale 均为 `1x` |
