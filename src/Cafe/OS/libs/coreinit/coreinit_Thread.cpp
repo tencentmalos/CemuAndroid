@@ -1471,7 +1471,6 @@ namespace coreinit
 		const std::string threadName = fmt::format("PPC Core {}", (uintptr_t)_assignedCoreIndex);
 		SetThreadName(threadName.c_str());
 		spatial::profiler::ProfilerSetCurrentThreadName(threadName.c_str());
-		spatial::profiler::ProfilerNotifyThisThreadName();
 		SetAssignedCoreIndex((sint32)(uintptr_t)_assignedCoreIndex);
 
 		enableFlushDenormalsToZero();

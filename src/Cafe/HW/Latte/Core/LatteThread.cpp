@@ -118,7 +118,6 @@ int Latte_ThreadEntry()
 {
 	SetThreadName("LatteThread");
 	spatial::profiler::ProfilerSetCurrentThreadName("Latte GPU Thread");
-	spatial::profiler::ProfilerNotifyThisThreadName();
 	sint32 w,h;
 	WindowSystem::GetWindowPhysSize(w,h);
 

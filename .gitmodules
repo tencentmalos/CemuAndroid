@@ -24,6 +24,7 @@
 [submodule "dependencies/foundation"]
 	path = dependencies/foundation
 	url = git@github.com:tencentmalos/foundation.git
+	branch = main
 [submodule "dependencies/fmt"]
 	path = dependencies/fmt
 	url = git@github.com:tencentmalos/fmt.git
@@ -108,3 +109,6 @@
 	url = git@github.com:tencentmalos/decaf-emu.git
 	branch = master
 	shallow = true
+[submodule "dependencies/VulkanMemoryAllocator"]
+	path = dependencies/VulkanMemoryAllocator
+	url = git@github.com:tencentmalos/VulkanMemoryAllocator.git

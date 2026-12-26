@@ -47,7 +47,7 @@ ARM 目标可使用仓库脚本：
 BUILD_TYPE=release ./build_arm.sh
 ```
 
-更完整的构建、验证和故障排查流程放在 repo-local skills：`skills/cemu-android-build-validation/SKILL.md` 与 `skills/cemu-android-analysis/SKILL.md`。CPU/GPU Tracy 采集、FPS 概要面板和跨平台 debugbus 验证使用 `skills/cemu-android-performance/SKILL.md`；Android Vulkan 的 gameplay 抓帧、RenderDoc 远程回放和结构化图形分析使用 `skills/cemu-renderdoc-analysis/SKILL.md`。Wii U 标题版本检查、汉化资源烘焙和 WUA 打包使用 `skills/cemu-wua-packaging/SKILL.md`。Guest 游戏逆向与 Mod 使用 `skills/cemu-guest-game-patching/SKILL.md`；运行中 RPX 提取/IDA 建库、Guest 真机断点、IDA 静态/动态联合校准分别使用 `skills/cemu-guest-executable-ida/SKILL.md`、`skills/cemu-guest-runtime-debug/SKILL.md`、`skills/cemu-guest-ida-correlation/SKILL.md`。
+更完整的构建、验证和故障排查流程放在 repo-local skills：`skills/cemu-android-build-validation/SKILL.md` 与 `skills/cemu-android-analysis/SKILL.md`。CPU/GPU Litep 采集、FPS 概要面板和跨平台 debugbus 验证使用 `skills/cemu-android-performance/SKILL.md`；Android Vulkan 的 gameplay 抓帧、RenderDoc 远程回放和结构化图形分析使用 `skills/cemu-renderdoc-analysis/SKILL.md`。Wii U 标题版本检查、汉化资源烘焙和 WUA 打包使用 `skills/cemu-wua-packaging/SKILL.md`。Guest 游戏逆向与 Mod 使用 `skills/cemu-guest-game-patching/SKILL.md`；运行中 RPX 提取/IDA 建库、Guest 真机断点、IDA 静态/动态联合校准分别使用 `skills/cemu-guest-executable-ida/SKILL.md`、`skills/cemu-guest-runtime-debug/SKILL.md`、`skills/cemu-guest-ida-correlation/SKILL.md`。
 
 ## 编码风格与命名约定
 

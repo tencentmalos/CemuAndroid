@@ -481,7 +481,6 @@ void PPCRecompiler_thread()
 {
 	SetThreadName("PPCRecompiler");
 	spatial::profiler::ProfilerSetCurrentThreadName("PPCRecompiler");
-	spatial::profiler::ProfilerNotifyThisThreadName();
 #if PPCREC_FORCE_SYNCHRONOUS_COMPILATION
 	return;
 #endif

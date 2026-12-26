@@ -223,6 +223,12 @@ add_library(Boost::nowide ALIAS cemu_boost_headers)
 	set(CRYPTOPP_SOURCES "${CMAKE_SOURCE_DIR}/dependencies/cryptopp" CACHE PATH "" FORCE)
 	cemu_add_bundled_subdirectory(cryptopp cryptopp-cmake)
 
+	# Foundation's render module shares the host's pinned VMA headers.
+	set(VMA_BUILD_SAMPLES OFF CACHE BOOL "" FORCE)
+	set(VMA_BUILD_DOCUMENTATION OFF CACHE BOOL "" FORCE)
+	set(VMA_ENABLE_INSTALL OFF CACHE BOOL "" FORCE)
+	cemu_add_bundled_subdirectory(VulkanMemoryAllocator VulkanMemoryAllocator)
+
 	if (ENABLE_VULKAN AND NOT TARGET vulkan-headers)
 		add_library(vulkan-headers INTERFACE)
 		target_include_directories(vulkan-headers INTERFACE

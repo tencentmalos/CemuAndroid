@@ -159,7 +159,6 @@ public:
 	{
 		SetThreadName("vkShaderComp");
 		spatial::profiler::ProfilerSetCurrentThreadName("vkShaderComp");
-		spatial::profiler::ProfilerNotifyThisThreadName();
 		while (m_threadsActive.load(std::memory_order::relaxed))
 		{
 			s_compilationQueueCount.decrementWithWait();

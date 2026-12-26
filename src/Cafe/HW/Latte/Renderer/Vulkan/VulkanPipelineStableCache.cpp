@@ -411,7 +411,6 @@ int VulkanPipelineStableCache::CompilerThread()
 {
 	SetThreadName("plCacheCompiler");
 	spatial::profiler::ProfilerSetCurrentThreadName("plCacheCompiler");
-	spatial::profiler::ProfilerNotifyThisThreadName();
 	while (m_numCompilationThreads != 0)
 	{
 		std::vector<uint8> pipelineData = m_compilationQueue.pop();
@@ -430,7 +429,6 @@ void VulkanPipelineStableCache::WorkerThread()
 {
 	SetThreadName("plCacheWriter");
 	spatial::profiler::ProfilerSetCurrentThreadName("plCacheWriter");
-	spatial::profiler::ProfilerNotifyThisThreadName();
 	while (true)
 	{
 		CachedPipeline* job;

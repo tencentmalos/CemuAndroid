@@ -2398,13 +2398,10 @@ void VulkanRenderer::SubmitCommandBuffer(LatteVulkanSubmitReason reason, VkSemap
 
 void VulkanRenderer::InitializeGpuProfilerContext()
 {
-	if (m_gpuProfilerContextCreated || !spatial::modules::gProfilerConnected)
+	if (m_gpuProfilerContextCreated || !spatial::modules::gpuSamplesWanted())
 		return;
 
-	// Tracy records and submits the command buffer passed to its Vulkan context
-	// constructor. The renderer's current command buffer is already recording at
-	// this point, so reusing it corrupts its state (and crashes Adreno inside
-	// vkQueueSubmit). Give profiler initialization a one-shot buffer of its own.
+	// Keep profiler initialization separate from the active render command buffer.
 	VkCommandBufferAllocateInfo allocateInfo{};
 	allocateInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
 	allocateInfo.commandPool = m_commandPool;
@@ -2413,7 +2410,7 @@ void VulkanRenderer::InitializeGpuProfilerContext()
 	VkCommandBuffer profilerCommandBuffer = VK_NULL_HANDLE;
 	if (vkAllocateCommandBuffers(m_logicalDevice, &allocateInfo, &profilerCommandBuffer) != VK_SUCCESS)
 	{
-		cemuLog_log(LogType::Force, "Vulkan: Failed to allocate Tracy initialization command buffer");
+		cemuLog_log(LogType::Force, "Vulkan: Failed to allocate profiler initialization command buffer");
 		return;
 	}
 
@@ -2422,6 +2419,7 @@ void VulkanRenderer::InitializeGpuProfilerContext()
 	param.physicalDevice = reinterpret_cast<void*>(m_physicalDevice);
 	param.device = reinterpret_cast<void*>(m_logicalDevice);
 	param.queue = reinterpret_cast<void*>(m_graphicsQueue);
+	param.queueFamilyIndex = static_cast<uint32>(m_indices.graphicsFamily);
 	param.commandBuffer = reinterpret_cast<void*>(profilerCommandBuffer);
 	param.getInstanceProcAddr = reinterpret_cast<void (*)()>(vkGetInstanceProcAddr);
 	param.getDeviceProcAddr = reinterpret_cast<void (*)()>(vkGetDeviceProcAddr);
@@ -2450,7 +2448,7 @@ void VulkanRenderer::DestroyGpuProfilerContext()
 
 void VulkanRenderer::BeginGpuProfilerCommandBuffer()
 {
-	if (m_gpuCommandBufferProfilerScope || !m_gpuProfilerContextCreated || !spatial::modules::gProfilerConnected)
+	if (m_gpuCommandBufferProfilerScope || !m_gpuProfilerContextCreated || !spatial::modules::gpuSamplesWanted())
 		return;
 	static auto commandBufferMethod = spatial::modules::getProfiler()->createMethodInfo(
 		"vulkan.command_buffer.gpu", "", __FILE__, __LINE__, SPATIAL_FUNCTION);
@@ -2467,7 +2465,7 @@ void VulkanRenderer::EndGpuProfilerCommandBuffer()
 void VulkanRenderer::BeginGpuProfilerGuestRenderPass()
 {
 	if (m_gpuGuestRenderPassProfilerScope || !m_gpuProfilerContextCreated ||
-		!spatial::modules::gProfilerConnected)
+		!spatial::modules::gpuSamplesWanted())
 		return;
 
 	const spatial::ProfilerMethodInfo* renderPassMethod{};
@@ -2533,7 +2531,8 @@ void VulkanRenderer::EndGpuProfilerGuestRenderPass()
 
 void VulkanRenderer::CollectGpuProfilerQueries(VkCommandBuffer commandBuffer)
 {
-	if (!m_gpuProfilerContextCreated || !spatial::modules::gProfilerConnected)
+	// Drain pending queries even if the capture just stopped.
+	if (!m_gpuProfilerContextCreated)
 		return;
 	spatial::VulkanGPUProfileZoneCtx context{reinterpret_cast<void*>(commandBuffer)};
 	spatial::modules::getProfiler()->collectGPUSample(&context);

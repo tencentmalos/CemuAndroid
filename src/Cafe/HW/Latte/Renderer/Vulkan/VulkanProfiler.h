@@ -8,13 +8,13 @@ class CemuVulkanGpuProfilerScope
 	CemuVulkanGpuProfilerScope(const spatial::ProfilerMethodInfo& methodInfo, VkCommandBuffer commandBuffer)
 		: m_context{reinterpret_cast<void*>(commandBuffer)}
 	{
-		if (spatial::modules::gProfilerConnected)
+		if (spatial::modules::gpuSamplesWanted())
 			spatial::modules::getProfiler()->beginGPUSample(methodInfo, &m_context, nullptr);
 	}
 
 	~CemuVulkanGpuProfilerScope()
 	{
-		if (m_context.tracyScope != nullptr)
+		if (m_context.active())
 			spatial::modules::getProfiler()->endGPUSample(&m_context);
 	}
 

@@ -1,6 +1,6 @@
 ---
 name: cemu-android-performance
-description: Use when profiling Cemu CPU, Vulkan GPU, frame pacing, FPS, memory, or draw-call performance on Android or desktop with the foundation Tracy backend, shared debugbus commands, and the in-app performance summary overlay.
+description: Use when profiling Cemu CPU, Vulkan GPU, frame pacing, FPS, memory, or draw-call performance on Android or desktop with the Foundation Litep ring, shared debugbus commands, and the in-app performance summary overlay.
 ---
 
 # Cemu Performance
@@ -14,21 +14,15 @@ description: Use when profiling Cemu CPU, Vulkan GPU, frame pacing, FPS, memory,
 - Android 性能结论只使用 `relWithDebInfo` variant。它对应 Native
   `RelWithDebInfo`，APK 保持 `android:debuggable=true`，可用 adb、LLDB 和 `run-as`。
 - 不用 Debug APK 做帧率或耗时结论，也不要为采集临时切成完全 Release。
-- foundation profiler 默认由 Cemu 选择 `tracy` 后端。桌面端可在进程启动前通过
-  `CEMU_PROFILER_BACKEND=tracy` 显式指定；不要把运行后的 debugbus 查询误当成后端
-  已重新初始化。
-- Cemu 当前 Android Tracy endpoint 固定为 `localabstract:cemu-tracy`。不要沿用
-  Azahar/Citron 使用的 `localabstract:azahar-tracy`，否则设备上多个模拟器同时运行时
-  会连错进程；Tracy listener 首次 bind 失败后不会在同一进程内重试。采集结果仍须
-  核对 `captureProgram`/`processId`
-  与 Cemu 包名/PID，不能仅凭 socket 连接成功判断目标正确。若设备确认只供 Cemu
-  使用，可先停止残留的 endpoint owner，再重启一次 Cemu App；若设备同时供其他工程
-  使用则停下来协调，不能终止对方进程。
+- Foundation [855be0ab44](https://github.com/tencentmalos/foundation/commit/855be0ab44bed95214961da19b73e10d6f791a55) 使用进程内 Litep 环形缓冲。Cemu 初始化时启用记录。
+  `status` 保留 `profiler_connected` 兼容字段，值反映环形缓冲是否正在记录。使用
+  `profiler_ring status`、`profiler_ring_gpu`、`profiler_capture status` 交叉确认。
+  旧环境变量 `CEMU_PROFILER_BACKEND`、Tracy socket 和 8086 连接说明仅适用于
+  [旧版采集流程](https://github.com/tencentmalos/CemuAndroid/blob/01091b7201f60790e867cacd4beb5bdac3eb2dbb/skills/cemu-android-performance/SKILL.md)。
 - Cemu 的 ImGui core 只来自 `spatial::foundation_imgui`。性能概要使用 foundation
   `Statistics` layer；TV/Pad 主层与状态层共享 manager font atlas，但 context 相互
   隔离。不要恢复 `dependencies/imgui`，未来 XR 也复用同一 layer/backend 路径。
-- Vulkan GPU context 只在 Tracy 已连接后延迟创建。为了拿到完整 GPU timeline，先
-  连接 Tracy，再进入游戏或触发渲染。
+- Vulkan GPU context 在环形缓冲启用后延迟创建。保留队列族索引，在采集结束后继续回收已提交查询。
 
 ## Android 构建与连接
 
@@ -42,61 +36,20 @@ adb shell am force-stop info.cemu.cemu
 adb shell monkey -p info.cemu.cemu 1
 ```
 
-优先使用 Profiler MCP 直接采集 Tracy 协议。MCP 会临时建立并清理 adb forward，调用时
-不需要先手工占用本机端口：
-
-```text
-capture_profile(
-  url="android://localabstract:cemu-tracy",
-  protocol="tracy",
-  duration_seconds=40,
-  keep_session=true
-)
-```
-
-返回后必须同时检查 `frameCount>0`、`zoneCount>0`、`plotCount>0`，并在连接期间通过
-debugbus 确认 `profiler_connected=true`。只读到 Tracy welcome/header、三项均为 0 的
-结果是采集器故障样本，不能用来证明“Cemu 没有工作”或“没有性能热点”。这类样本应丢弃，
-重启 Cemu App 后先做短连接自检；仍失败时使用匹配协议版本的 Tracy capture 保存 `.tracy`
-再离线分析，不得用截图补齐缺失 timeline。
-
-需要 Tracy GUI 时再手工建立转发：
-
-```sh
-adb forward tcp:8086 localabstract:cemu-tracy
-adb forward --list
-```
-
-在主机 Tracy 前端连接 `127.0.0.1:8086`。采集结束后清理本次转发：
-
-```sh
-adb forward --remove tcp:8086
-```
-
-不要卸载应用或清数据来解决连接问题；这会破坏用户配置。需要更新 APK 时使用覆盖
-安装。
+短采集使用 `profiler_ring dump 120`。长采集按 `help` 确认当前构建支持
+`profiler_capture`，记录文件路径、采集窗口和终止状态，读取结果后检查 CPU 和 GPU 样本。
 
 ## Android debugbus
 
 服务跟随 App 生命周期，而不是游戏生命周期。应用启动后查询：
 
 ```sh
-adb shell dumpsys activity service \
-  info.cemu.cemu/.utils.DebugDumpService status
-adb shell dumpsys activity service \
-  info.cemu.cemu/.utils.DebugDumpService profiler_endpoint
-adb shell dumpsys activity service \
-  info.cemu.cemu/.utils.DebugDumpService profiler_backend
+adb shell dumpsys activity service info.cemu.cemu/.utils.DebugDumpService status
+adb shell dumpsys activity service info.cemu.cemu/.utils.DebugDumpService profiler_ring status
+adb shell dumpsys activity service info.cemu.cemu/.utils.DebugDumpService profiler_ring_gpu
 ```
 
-预期至少包含：
-
-```text
-native_debugbus=true
-profiler_backend=tracy
-tracy_endpoint=localabstract:cemu-tracy
-tracy_port=8086
-```
+预期 `native_debugbus=true` 与 `profiler_backend=litep`。若缓冲关闭，先执行 `profiler_ring start`。
 
 空闲态 `title_running=false` 是合法结果。只有设备上已经启动标题时才验证
 `pause`/`resume`，不要用推断替代返回值。
@@ -104,7 +57,7 @@ tracy_port=8086
 ## 快速进入游戏与 warmup
 
 `open_last_game` 读取应用记录的上一次游戏路径。第一次使用前需从游戏列表正常启动
-一次；标题已经运行时命令会拒绝重复启动。为了在 Tracy 连接后进入游戏并自动通过
+一次；标题已经运行时命令会拒绝重复启动。为了在环形缓冲开启后进入游戏并自动通过
 启动菜单，可按以下顺序执行：
 
 ```sh
@@ -134,7 +87,7 @@ controller profile 加载时序影响。两条路径都不依赖 Android/adb 输
 `running`、`settling` 和 `completed`。只有全部按键结束、稳定等待完成且标题仍运行时
 才会进入 `completed`，需要中止时执行 `warmup_cancel`。但模拟器不知道具体游戏的
 菜单语义，**有效性能测试仍必须在 `completed` 后截图确认已进入实际可操作游戏画面，
-不能只看 `title_running=true` 或 completed 计数。** 推荐先启动 MCP 采集并确认
+不能只看 `title_running=true` 或 completed 计数。** 推荐先检查环形缓冲并确认
 `profiler_connected=true`，再依次发出 `open_last_game` 和 `warmup_a`，这样 Vulkan GPU
 context 会在首个渲染命令缓冲前建立。默认 warmup 最长约 100 秒，采集窗口必须覆盖
 这段时间，或在进入 gameplay 后再开始正式计时。
@@ -147,17 +100,17 @@ context 会在首个渲染命令缓冲前建立。默认 warmup 最长约 100 �
 cmake -S . -B build-performance -G Ninja \
   -DCMAKE_BUILD_TYPE=RelWithDebInfo
 cmake --build build-performance
-CEMU_PROFILER_BACKEND=tracy ./bin/Cemu_relwithdebinfo
+./bin/Cemu_relwithdebinfo
 ```
 
 Foundation 是 Cemu 的硬依赖，不再提供条件开关；缺少 foundation 子模块时应直接
 修复子模块状态，不能用关闭 profiler/ImGui 路径绕过。
 
-Tracy 连接 `127.0.0.1:8086`。共享 debugbus 默认监听 loopback
+共享 debugbus 默认监听 loopback
 `127.0.0.1:45987`：
 
 ```sh
-printf 'status\nprofiler_endpoint\n' | nc 127.0.0.1 45987
+printf 'status\nprofiler_ring status\nprofiler_ring_gpu\n' | nc 127.0.0.1 45987
 ```
 
 如端口冲突，在进程启动前设置 `CEMU_DEBUGBUS_PORT`。不要对外网卡开放该调试端口。
@@ -186,7 +139,9 @@ overlay 的同名单项；per-core、VRAM 和 debug 行仍由各自开关控制�
 核对。Vulkan 需要真机肉眼验证；Metal 至少要在启用对应 backend 的 macOS 构建中
 通过编译。Cemu OpenGL backend 已移除，不再列入验证矩阵。
 
-## Tracy 检查点
+## 旧版 Tracy 检查点与指标定义
+
+以下 Tracy 连接步骤与计数器名称来自旧版本。当前 Litep 版本复用场景、指标与对照方法，名称和可用性按采集结果核对。
 
 CPU timeline 至少检查：
 
@@ -439,14 +394,14 @@ adb shell monkey -p info.cemu.cemu 1
 
 ## 报告要求
 
-报告必须区分“命令执行成功”“Tracy 已连接”“确实采到 CPU zone”“确实采到 GPU
+报告必须区分“命令执行成功”“已启用记录”“确实采到 CPU zone”“确实采到 GPU
 zone”和“FPS 面板肉眼可见”五种结果。记录 APK variant、Native build type、设备、
 renderer、标题、采集时长，以及上面每个检查点的实测结果；未验证项明确写未验证。
 Profiler MCP 返回 session id 后，至少再查询 `find_scope_hotspots`、`list_gpu_zones` 和
 `list_counters`；GPU 分析还要调用 `get_gpu_timeline`，并设置
 `include_hierarchy=true`、`time_source="gpu-time"`。工具的 Markdown 摘要可能省略
 zone 明细，判断 GPU zone 名称、
-时间源和父子关系时以结构化结果为准。Tracy 连接本身可能降低目标 FPS；用采集数据判断
+时间源和父子关系时以结构化结果为准。开启采集本身可能降低目标 FPS；用采集数据判断
 瓶颈归属，但绝对 FPS 还要与断开 profiler 后同场景的状态层读数对照。若 MCP 报告异常
 巨大的嵌套 zone 时长、source-location 名称漂移或固定步长量化，先查
 `get_import_diagnostics`，不得把时间戳精度、动态 source-location 或层级解码异常当作

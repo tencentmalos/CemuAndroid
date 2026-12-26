@@ -835,7 +835,6 @@ namespace iosu
 		{
 			SetThreadName("IOSU-FSA");
 			spatial::profiler::ProfilerSetCurrentThreadName("IOSU-FSA");
-			spatial::profiler::ProfilerNotifyThisThreadName();
 			IOSMessage msg;
 			while (true)
 			{

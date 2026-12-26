@@ -11,6 +11,7 @@
 #include "Cafe/HW/Latte/Core/LattePerformanceMonitor.h"
 
 #include "Cafe/CafeSystem.h"
+#include "config/ActiveSettings.h"
 #include "Cafe/OS/libs/gx2/GX2_Draw.h"
 #include "Cafe/OS/libs/gx2/GX2_Event.h"
 #include "Cafe/OS/libs/gx2/GX2_Query.h"
@@ -22,6 +23,7 @@
 #include <sstream>
 
 #include "spatial/core/FoundationApiVersion.h"
+#include "spatial/core/utils/ProfilerRing.h"
 #include "spatial/core/imodules/IProfilerModule.hpp"
 #include "spatial/debugbus/DebugCommandRegistry.h"
 #include "spatial/debugbus/profiler/ProfilerCommands.h"
@@ -155,8 +157,8 @@ namespace
 				out << "emulator_hash=" << CEMU_STRINGIFY(EMULATOR_HASH) << "\n";
 				out << "title_running=" << (CafeSystem::IsTitleRunning() ? "true" : "false") << "\n";
 				out << "title_paused=" << (CafeSystem::IsTitlePaused() ? "true" : "false") << "\n";
-				out << "profiler_backend=" << spatial::profiler::ProfilerGetBackendMode() << "\n";
-				out << "profiler_connected=" << (spatial::profiler::IsProfilerConnected() ? "true" : "false") << "\n";
+				out << "profiler_backend=" << "litep" << "\n";
+				out << "profiler_connected=" << (spatial::ProfilerRing::Enabled() ? "true" : "false") << "\n";
 				out << "debugbus_port=" << s_debugBusPort << "\n";
 				return out.str();
 			});
@@ -207,11 +209,7 @@ namespace
 		if (s_profilerModule)
 			return;
 
-		if (const char* backend = std::getenv("CEMU_PROFILER_BACKEND"))
-			spatial::profiler::ProfilerSetBackendMode(backend);
-		else if (std::getenv("AZAHAR_PROFILER_BACKEND") == nullptr)
-			spatial::profiler::ProfilerSetBackendMode("tracy");
-
+		spatial::ProfilerRing::Initialize("Cemu", ActiveSettings::GetUserDataPath("profiler").string(), true);
 		auto profilerModule = spatial::modules::CreateProfilerModule();
 		profilerModule->preCreate();
 		if (profilerModule->initModule() != spatial::ModuleCallReturnStatus::Succeed)
@@ -226,7 +224,6 @@ namespace
 		}
 
 		spatial::profiler::ProfilerSetCurrentThreadName("Cemu Main");
-		spatial::profiler::ProfilerNotifyThisThreadName();
 		s_profilerModule = std::move(profilerModule);
 	}
 }
